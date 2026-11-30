@@ -1,7 +1,7 @@
 {
     "meta": {
-        "title": "Matteo Cigognini — Full Stack Developer",
-        "description": "Full Stack Developer in constant evolution, always looking for new challenges."
+        "title": "Matteo Cigognini — Software Engineer",
+        "description": "Software Engineer in constant evolution, always looking for new challenges."
     },
     "nav": {
         "home": "Home",
@@ -12,8 +12,8 @@
     },
     "hello": "Hi there",
     "intro": "I'm **Matteo Cigognini**",
-    "role": "Full Stack Dev • Coffee lover ☕",
-    "roleCaption": "Full Stack Developer in constant evolution, always looking for new challenges.",
+    "role": "Software Engineer • Coffee lover ☕",
+    "roleCaption": "Software Engineer in constant evolution, always looking for new challenges.",
     "badge": "Open to new challenges",
     "contacts": "Contacts",
     "viewWorks": "View works",

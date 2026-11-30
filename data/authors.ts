@@ -6,7 +6,7 @@ export const AUTHORS: Author[] = [
     name: 'Matteo Cigognini',
     nickname: 'cigognini.matteo',
     avatar: '/authors/cigo92.webp',
-    role: 'CTO & Full-stack developer',
+    role: 'Software Engineer',
     socials: SOCIALS,
   },
 ];

@@ -92,7 +92,7 @@ export default async function HomePage({ params }: { params: LangParams }) {
                 </div>
                 <pre className={styles.code}>
                   <span className={styles.tkKeyword}>const</span> <span className={styles.tkVar}>me</span> = {'{'}
-                  {'\n  '}role: <span className={styles.tkString}>&apos;Full Stack&apos;</span>,
+                  {'\n  '}role: <span className={styles.tkString}>&apos;Software Engineer&apos;</span>,
                   {'\n  '}fuel: <span className={styles.tkString}>&apos;☕☕☕&apos;</span>,
                   {'\n  '}sleep: <span className={styles.tkNumber}>null</span>,
                   {'\n'}
