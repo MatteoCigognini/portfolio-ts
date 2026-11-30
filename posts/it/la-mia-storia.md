@@ -20,9 +20,8 @@ Mi piace prendere un problema di business, capirlo a fondo e portarlo in produzi
 ## In breve
 
 - **8 anni** sullo stesso progetto, da unico responsabile tecnico
-- **500.000+ prodotti** a catalogo su due piattaforme e-commerce
+- **500.000+ prodotti** a catalogo
 - **40 lingue** e più mercati europei, con valute e aliquote IVA diverse
-- **~150.000 €** di ordini al mese che passano dal software che ho scritto
 
 ---
 
@@ -42,36 +41,33 @@ In quegli anni ho costruito i miei primi siti, le prime webapp e qualche piccola
 
 ## 2018 – Oggi: da un progetto web a un'intera infrastruttura
 
-Nel 2018 entro in **Sognando Casa**, una piccola azienda che vende piastrelle e materiali per la casa. Ho preso in mano un progetto web esistente e, anno dopo anno, l'ho riscritto e fatto crescere fino a diventare **l'intera infrastruttura tecnica di un rivenditore internazionale**.
+Nel 2018 entro in una piccola azienda che opera nell'e-commerce di materiali per la casa. Ho preso in mano un progetto web esistente e, anno dopo anno, l'ho riscritto e fatto crescere fino a diventare **l'intera infrastruttura tecnica di un rivenditore internazionale**.
 
 Ero (e sono) l'unico sviluppatore. Questo significa che ogni componente l'ho progettato, scritto, messo online e mantenuto io. Il mio ruolo oggi è quello di **Software Engineer & Technical Owner**: non solo scrivo codice, ma prendo le decisioni architetturali e rispondo del funzionamento dell'intero sistema.
 
 ### E-commerce internazionale su larga scala
 
-Due piattaforme con oltre **500.000 prodotti in 40 lingue**, su più mercati europei con valute e aliquote IVA diverse. Sono costruite con **Next.js e React**, con rendering lato server e caching, routing multi-dominio che riconosce il mercato del visitatore, SEO tecnico e dati strutturati. Con un catalogo di queste dimensioni, ottimizzare query e cache non è un dettaglio: è la differenza tra un sito che regge e uno che crolla.
+Un catalogo di oltre **500.000 prodotti in 40 lingue**, su più mercati europei con valute e aliquote IVA diverse. Lo storefront è costruito con **Next.js e React**, con rendering lato server, caching, gestione multi-mercato, SEO tecnico e dati strutturati. Con un catalogo di queste dimensioni, ottimizzare query e cache non è un dettaglio: è la differenza tra un sito che regge e uno che crolla.
 
 ### Un gestionale ordini costruito su misura
 
-Il gestionale, in **PHP 8 e CodeIgniter 4**, copre l'intero ciclo di vita di un ordine:
+Il gestionale, in **PHP 8**, copre l'intero ciclo di vita di un ordine: dal pagamento all'approvvigionamento, dal magazzino alla spedizione multi-corriere, fino a fatturazione, resi e rimborsi.
 
-> ordine → pagamento → ordine al fornitore → trasferimento a magazzino → DDT e spedizione multi-corriere → fatturazione → segnalazioni di rottura e rimborsi
+Qui ho imparato quanto conta la precisione quando il software tocca i soldi: gli importi sono gestiti in **unità minime intere** per evitare errori di arrotondamento, e ogni ordine ha una **timeline degli eventi** e un **audit** completo. I documenti fiscali e di spedizione vengono generati in automatico.
 
-Qui ho imparato quanto conta la precisione quando il software tocca i soldi: gli importi sono gestiti in **centesimi interi** per evitare errori di arrotondamento, e ogni ordine ha una **timeline degli eventi** e un **audit** completo. Fatture, proforma e documenti di sdoganamento vengono generati in automatico.
+### Catalogo e automazioni
 
-### Catalogo, prezzi e automazioni
+- Gestione e aggiornamento di un catalogo molto ampio e multilingua
+- Campagne promozionali ed email automatiche
+- Elaborazione automatica delle immagini prodotto
 
-- Digitalizzazione dei cataloghi dei fornitori
-- Monitoraggio dei prezzi di mercato dei competitor
-- Campagne sconto ed email automatiche
-- Elaborazione automatica delle immagini: ritaglio, generazione delle immagini mancanti e creazione di texture
+### Cloud e infrastruttura
 
-### Cloud e infrastruttura su AWS
-
-Gestisco in autonomia le **API REST** e l'infrastruttura **AWS**: EC2, Elastic Beanstalk, Load Balancer, WAF, Route 53, CloudFront, S3 e nginx. I servizi Node girano in cluster con **riavvii graduali**, così un deploy non interrompe mai il servizio.
+Gestisco in autonomia le **API REST** e l'infrastruttura su **AWS**, con un'attenzione costante alla continuità del servizio: i rilasci avvengono senza interruzioni per gli utenti.
 
 ### Integrazioni e sicurezza
 
-Pagamenti con **Revolut Merchant**, **Meta Conversions API** lato server con deduplica degli eventi, **Google Analytics 4**, **Trustpilot** e conformità **GDPR**. Sul fronte sicurezza: cookie httpOnly e **rate limiting anti brute-force** su doppia chiave (IP + account).
+Ho integrato pagamenti online, tracciamento marketing lato server, analytics e recensioni, nel rispetto del **GDPR**. Sulla sicurezza applico le buone pratiche che un e-commerce richiede: gestione sicura delle sessioni e protezione dagli accessi abusivi.
 
 ### Qualità prima di tutto
 
@@ -83,9 +79,9 @@ Uno dei lavori di cui vado più fiero è un **audit sistematico del flusso ordin
 
 Dopo otto anni a costruire software per un unico business, ho iniziato a trasformare quell'esperienza in prodotti nuovi.
 
-### Dimora Chat Assistant
+### Assistente AI per il catalogo e-commerce
 
-Un **assistente AI sul catalogo prodotti**: un widget conversazionale con ricerca in linguaggio naturale, costruito con **Next.js 16, TypeScript, OpenAI Responses API e MySQL**. Usa il **tool calling** per interrogare il catalogo e risponde in streaming. Conversazioni ed eventi vengono salvati su un database condiviso e analizzati da una **dashboard analytics interna**, sviluppata separatamente.
+Un **assistente conversazionale** che permette ai clienti di cercare prodotti in linguaggio naturale, costruito con **Next.js, TypeScript e le API di OpenAI**. Usa il **tool calling** per interrogare il catalogo e risponde in streaming. Le conversazioni vengono raccolte e analizzate in una **dashboard analytics** dedicata, per capire cosa cercano davvero i clienti.
 
 ### be-shoppy
 

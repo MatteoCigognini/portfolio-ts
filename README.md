@@ -86,7 +86,7 @@ lib/
   getPageContext.ts              # valida la lingua e carica il dizionario per ogni pagina
   posts.ts                       # lettura e conversione degli articoli Markdown
 utils/                           # formattazione di date e testi
-posts/                           # articoli del blog (.md con front-matter)
+posts/it, posts/en              # articoli del blog per lingua (.md con front-matter)
 public/images/                   # immagini di profilo, lavori, progetti, tecnologie, post
 types/                           # tipi condivisi (Work, Project, PostMeta...)
 middleware.ts                    # redirect alla lingua preferita del browser
@@ -105,7 +105,8 @@ Gli import usano l'alias `@/` che punta alla radice del progetto (es. `@/lib/pos
 
 ### Blog in Markdown
 
-Gli articoli sono file in [`posts/`](posts/): l'id dell'articolo (e lo slug della URL) è il nome del file.
+Gli articoli sono file in una cartella per lingua, [`posts/it/`](posts/it/) e [`posts/en/`](posts/en/): l'id dell'articolo (e lo slug della URL) è il nome del file.
+Un articolo tradotto ha **lo stesso nome di file** in entrambe le cartelle, così cambiando lingua l'URL resta lo stesso. Ogni lingua mostra solo gli articoli presenti nella sua cartella: se manca la traduzione, in quella lingua l'articolo non compare (e la sua pagina dà 404).
 [`lib/posts.ts`](lib/posts.ts) li legge con gray-matter, li converte in HTML con remark/rehype e calcola il tempo di lettura (250 parole al minuto).
 Gli URL assoluti di `matteocigognini.it` nel campo `image` vengono resi relativi, così le immagini vengono servite da `public/` anche in locale.
 
@@ -124,13 +125,13 @@ Le **descrizioni** di lavori e progetti non stanno nei dati ma nei dizionari, pe
 
 ### Un articolo
 
-Crea `posts/<slug>.md`:
+Crea `posts/it/<slug>.md` e, per la versione inglese, `posts/en/<slug>.md` con lo stesso nome:
 
 ```markdown
 ---
 title: "Titolo dell'articolo"
 slug: "slug-articolo"
-category: "web-development"   # uno degli slug in data/categories.ts
+category: "debugging"         # uno degli slug in data/categories.ts
 description: "Breve descrizione, usata anche per SEO e anteprime"
 image: "/images/posts/slug-articolo/cover.webp"
 author: "cigognini.matteo"    # nickname di un autore in data/authors.ts

@@ -14,7 +14,7 @@ type PostsListProps = {
 };
 
 export default function PostsList({ lang, readMoreLabel, emptyLabel, category, limit, search }: PostsListProps) {
-  let posts = getSortedPostsData().filter((p) => !category || p.category === category);
+  let posts = getSortedPostsData(lang).filter((p) => !category || p.category === category);
 
   if (search) {
     const query = search.toLowerCase();

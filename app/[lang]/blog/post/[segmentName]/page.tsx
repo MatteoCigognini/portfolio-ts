@@ -8,7 +8,7 @@ import Footer from '@/app/components/Footer/Footer';
 import Post from '@/app/components/Blog/Post/Post';
 import { getPageContext } from '@/lib/getPageContext';
 import { findPostByID, getPostData, getSortedPostsData } from '@/lib/posts';
-import { LOCALES } from '@/lib/i18n';
+import { isLocale, LOCALES } from '@/lib/i18n';
 import { AUTHORS } from '@/data/authors';
 import { CATEGORIES } from '@/data/categories';
 
@@ -17,13 +17,13 @@ type PostPageProps = {
 };
 
 /**
- * Indica a Next.js quali articoli pre-renderizzare in fase di build: ogni articolo in ogni lingua.
+ * Indica a Next.js quali articoli pre-renderizzare in fase di build: per ogni lingua,
+ * gli articoli presenti nella sua cartella `posts/<lang>`.
  *
- * @returns Una combinazione `{ lang, segmentName }` per ogni coppia lingua × articolo.
+ * @returns Una combinazione `{ lang, segmentName }` per ogni articolo disponibile in ogni lingua.
  */
 export function generateStaticParams() {
-  const posts = getSortedPostsData();
-  return LOCALES.flatMap((lang) => posts.map((post) => ({ lang, segmentName: post.id })));
+  return LOCALES.flatMap((lang) => getSortedPostsData(lang).map((post) => ({ lang, segmentName: post.id })));
 }
 
 /**
@@ -32,13 +32,14 @@ export function generateStaticParams() {
  *
  * @param params - Parametri di route con lingua e id dell'articolo.
  * @returns I metadati dell'articolo.
- * @throws Interrompe il rendering con `notFound()` (pagina 404) se l'articolo non esiste.
+ * @throws Interrompe il rendering con `notFound()` (pagina 404) se la lingua non è supportata
+ * o l'articolo non esiste in quella lingua.
  */
 export async function generateMetadata({ params }: PostPageProps): Promise<Metadata> {
-  const { segmentName } = await params;
-  if (!findPostByID(segmentName)) notFound();
+  const { lang, segmentName } = await params;
+  if (!isLocale(lang) || !findPostByID(lang, segmentName)) notFound();
 
-  const post = await getPostData(segmentName);
+  const post = await getPostData(lang, segmentName);
   const author = AUTHORS.find((a) => a.nickname === post.author);
 
   return {
@@ -63,9 +64,9 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
 export default async function PostPage({ params }: PostPageProps) {
   const { lang, dict } = await getPageContext(params);
   const { segmentName } = await params;
-  if (!findPostByID(segmentName)) notFound();
+  if (!findPostByID(lang, segmentName)) notFound();
 
-  const post = await getPostData(segmentName);
+  const post = await getPostData(lang, segmentName);
   const category = CATEGORIES.find((c) => c.slug === post.category);
 
   return (
