@@ -1,33 +1,33 @@
-import { faBullhorn, faCar, faCode, faMicrochip } from '@fortawesome/free-solid-svg-icons';
+import { faBug, faDiagramProject, faRobot, faUsersGear } from '@fortawesome/free-solid-svg-icons';
 import type { Category } from '@/types';
 
 export const CATEGORIES: Category[] = [
   {
-    title: 'Tecnologia',
-    slug: 'tech',
-    icon: faMicrochip,
+    title: 'Debugging / Casi reali',
+    slug: 'debugging',
+    icon: faBug,
     description:
-      'Esplora le ultime tendenze, innovazioni e curiosità dal mondo della tecnologia. Scopri come i nuovi dispositivi e software stanno rivoluzionando il modo in cui viviamo e lavoriamo.',
+      'Problemi reali incontrati sul lavoro e come li ho risolti: il contesto, le ipotesi sbagliate, la soluzione e cosa ho imparato.',
   },
   {
-    title: 'Sviluppo Web',
-    slug: 'web-development',
-    icon: faCode,
+    title: 'AI & Workflow',
+    slug: 'ai-workflow',
+    icon: faRobot,
     description:
-      'Approfondisci le migliori pratiche e i linguaggi di programmazione per costruire siti web efficienti e moderni, ottimizzati per prestazioni elevate e user experience.',
+      'Come uso ogni giorno strumenti come Claude Code e Codex nello sviluppo: workflow concreti, cosa funziona, cosa no e dove l’AI sbaglia.',
   },
   {
-    title: 'Motori',
-    slug: 'motori',
-    icon: faCar,
+    title: 'Progetti',
+    slug: 'progetti',
+    icon: faDiagramProject,
     description:
-      'Scopri tutte le novità dal mondo dei motori: auto, moto, mobilità sostenibile e tecnologie innovative. Approfondimenti, recensioni e tendenze per gli appassionati di motori.',
+      'Dietro le quinte dei progetti che sto sviluppando: scelte tecniche, architettura, compromessi ed errori lungo la strada.',
   },
   {
-    title: 'Marketing',
-    slug: 'marketing',
-    icon: faBullhorn,
+    title: 'Engineering & Leadership',
+    slug: 'engineering-leadership',
+    icon: faUsersGear,
     description:
-      'Scopri come creare campagne di marketing digitali efficaci, utilizzando tecniche di branding, social media e analisi dei dati per far crescere la tua presenza online e attrarre nuovi clienti.',
+      'Lezioni dal lavoro da Software Engineer e CTO: stime, debito tecnico, gestione del team, rapporto con i clienti e crescita professionale.',
   },
 ];
