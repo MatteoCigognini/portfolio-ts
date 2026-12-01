@@ -105,8 +105,12 @@ Gli import usano l'alias `@/` che punta alla radice del progetto (es. `@/lib/pos
 
 ### Blog in Markdown
 
-Gli articoli sono file in una cartella per lingua, [`posts/it/`](posts/it/) e [`posts/en/`](posts/en/): l'id dell'articolo (e lo slug della URL) è il nome del file.
-Un articolo tradotto ha **lo stesso nome di file** in entrambe le cartelle, così cambiando lingua l'URL resta lo stesso. Ogni lingua mostra solo gli articoli presenti nella sua cartella: se manca la traduzione, in quella lingua l'articolo non compare (e la sua pagina dà 404).
+Gli articoli sono file in una cartella per lingua, [`posts/it/`](posts/it/) e [`posts/en/`](posts/en/).
+- **Il nome del file è l'id** dell'articolo: un articolo tradotto ha lo stesso nome di file in entrambe le cartelle, ed è così che le traduzioni vengono collegate (selettore di lingua, hreflang, sitemap).
+- **Lo `slug` del front-matter è la URL**, tradotta in ogni lingua: `posts/en/la-mia-storia.md` con `slug: "my-story"` è servito su `/en/blog/post/my-story`. Se manca si usa l'id; due articoli della stessa lingua con lo stesso slug fanno fallire la build.
+- Una URL con lo slug sbagliato per la lingua (l'id del file o lo slug di un'altra lingua) fa un redirect permanente a quella corretta, così cambiare uno slug non rompe i vecchi link.
+
+Ogni lingua mostra solo gli articoli presenti nella sua cartella: se manca la traduzione, in quella lingua l'articolo non compare (e la sua pagina dà 404).
 [`lib/posts.ts`](lib/posts.ts) li legge con gray-matter, li converte in HTML con remark/rehype e calcola il tempo di lettura (250 parole al minuto).
 Gli URL assoluti di `matteocigognini.it` nel campo `image` vengono resi relativi, così le immagini vengono servite da `public/` anche in locale.
 
@@ -125,18 +129,19 @@ Le **descrizioni** di lavori e progetti non stanno nei dati ma nei dizionari, pe
 
 ### Un articolo
 
-Crea `posts/it/<slug>.md` e, per la versione inglese, `posts/en/<slug>.md` con lo stesso nome:
+Crea `posts/it/<id>.md` e, per la versione inglese, `posts/en/<id>.md` con lo stesso nome di file (lo `slug` invece va tradotto):
 
 ```markdown
 ---
 title: "Titolo dell'articolo"
-slug: "slug-articolo"
+slug: "slug-articolo"         # URL dell'articolo in questa lingua
 category: "debugging"         # uno degli slug in data/categories.ts
 description: "Breve descrizione, usata anche per SEO e anteprime"
 image: "/images/posts/slug-articolo/cover.webp"
 author: "cigognini.matteo"    # nickname di un autore in data/authors.ts
 tags: ["next.js", "typescript"]
 date: "2025-02-16"            # formato YYYY-MM-DD, usato per l'ordinamento
+updated: "2025-03-01"         # facoltativo: ultimo aggiornamento, per sitemap e Open Graph
 ---
 
 Contenuto in Markdown...

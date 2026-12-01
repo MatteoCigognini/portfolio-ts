@@ -6,6 +6,7 @@ import Section from '@/app/components/Sections/Section';
 import PostsList from '@/app/components/Blog/PostsList';
 import { getPageContext } from '@/lib/getPageContext';
 import type { LangParams } from '@/lib/i18n';
+import { pageAlternates } from '@/lib/seo';
 
 /**
  * Titolo e descrizione della pagina con l'elenco degli articoli.
@@ -14,8 +15,12 @@ import type { LangParams } from '@/lib/i18n';
  * @returns I metadati della pagina nella lingua richiesta.
  */
 export async function generateMetadata({ params }: { params: LangParams }): Promise<Metadata> {
-  const { dict } = await getPageContext(params);
-  return { title: dict.nav.blog, description: dict.blog.allPosts.description };
+  const { lang, dict } = await getPageContext(params);
+  return {
+    title: dict.nav.blog,
+    description: dict.blog.allPosts.description,
+    alternates: pageAlternates(lang, '/blog'),
+  };
 }
 
 export default async function BlogPage({ params }: { params: LangParams }) {

@@ -18,9 +18,15 @@ type HeaderProps = {
   nav: Dictionary['nav'];
   contactLabel: string;
   activeLink?: ActiveLink;
+  /**
+   * Destinazione del selettore di lingua per ciascuna lingua, come percorso privo di prefisso.
+   * Necessario quando la URL è localizzata (es. gli slug degli articoli); se omesso,
+   * il selettore sostituisce soltanto il prefisso di lingua del percorso corrente.
+   */
+  alternatePaths?: Record<Locale, string>;
 };
 
-export default function Header({ lang, nav, contactLabel, activeLink = 'home' }: HeaderProps) {
+export default function Header({ lang, nav, contactLabel, activeLink = 'home', alternatePaths }: HeaderProps) {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -31,8 +37,11 @@ export default function Header({ lang, nav, contactLabel, activeLink = 'home' }:
     { key: 'blog', href: `/${lang}/blog`, label: nav.blog },
   ];
 
-  // Stesso percorso nell'altra lingua: /it/blog -> /en/blog
-  const localizedPath = (locale: Locale) => (pathname ?? `/${lang}`).replace(/^\/(it|en)(?=\/|$)/, `/${locale}`);
+  // Percorso equivalente nella lingua di destinazione: quello esplicito, se fornito, altrimenti /it/blog → /en/blog
+  const localizedPath = (locale: Locale) =>
+    alternatePaths
+      ? `/${locale}${alternatePaths[locale]}`
+      : (pathname ?? `/${lang}`).replace(/^\/(it|en)(?=\/|$)/, `/${locale}`);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 24);

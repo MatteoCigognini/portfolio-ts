@@ -7,13 +7,16 @@ import remarkGfm from 'remark-gfm';
 import remarkRehype from 'remark-rehype';
 import rehypeHighlight from 'rehype-highlight';
 import rehypeStringify from 'rehype-stringify';
-import type { Locale } from '@/lib/i18n';
+import { LOCALES, type Locale } from '@/lib/i18n';
 import type { Post, PostMeta } from '@/types';
 
 /**
- * Cartella radice degli articoli in Markdown.
- * Ogni lingua ha la sua sottocartella (`posts/it`, `posts/en`); lo stesso articolo
- * tradotto usa lo stesso nome di file in ogni lingua, così l'URL resta uguale cambiando lingua.
+ * Cartella radice degli articoli in Markdown, organizzata in una sottocartella per lingua
+ * (`posts/it`, `posts/en`).
+ *
+ * - **id**: nome del file senza estensione, identico in tutte le lingue; collega le traduzioni
+ *   di uno stesso articolo.
+ * - **slug**: campo del front-matter, specifico per lingua; costituisce il segmento finale della URL.
  */
 const postsRoot = path.join(process.cwd(), 'posts');
 /** Velocità media di lettura usata per stimare il tempo di lettura. */
@@ -60,21 +63,61 @@ function readPostFile(lang: Locale, id: string) {
   const { data, content } = matter(fileContents);
   const meta = data as Omit<PostMeta, 'id'>;
 
-  // Le immagini del sito stesso vengono servite da /public, così funzionano anche in locale
+  // In assenza di uno slug esplicito, la URL ricade sull'id
+  meta.slug = meta.slug || id;
+
+  // Rende relativi gli URL assoluti del sito, così le immagini sono servite da /public anche in sviluppo
   if (meta.image) meta.image = meta.image.replace(/^https?:\/\/(www\.)?matteocigognini\.it/, '');
 
   return { meta, content };
 }
 
 /**
- * Verifica che esista un articolo con l'id indicato nella lingua indicata.
+ * Risolve un articolo a partire dallo slug della URL.
  *
  * @param lang - Lingua dell'articolo.
- * @param id - Id dell'articolo (lo slug della URL).
- * @returns `true` se esiste `posts/<lang>/<id>.md`.
+ * @param slug - Segmento finale della URL (`/<lang>/blog/post/<slug>`).
+ * @returns I metadati dell'articolo, o `undefined` se nessun articolo della lingua usa quello slug.
  */
-export function findPostByID(lang: Locale, id: string): boolean {
-  return getPostIds(lang).includes(id);
+export function findPostBySlug(lang: Locale, slug: string): PostMeta | undefined {
+  return getSortedPostsData(lang).find((post) => post.slug === slug);
+}
+
+/**
+ * Risolve un articolo a partire dal suo id.
+ *
+ * @param lang - Lingua dell'articolo.
+ * @param id - Id dell'articolo (nome del file senza `.md`).
+ * @returns I metadati dell'articolo, o `undefined` se `posts/<lang>/<id>.md` non esiste.
+ */
+export function findPostById(lang: Locale, id: string): PostMeta | undefined {
+  return getSortedPostsData(lang).find((post) => post.id === id);
+}
+
+/**
+ * Restituisce lo slug di un articolo in ciascuna lingua in cui è disponibile.
+ *
+ * @param id - Id dell'articolo, condiviso tra le traduzioni.
+ * @returns Ad esempio `{ it: 'la-mia-storia', en: 'my-story' }`; le lingue prive di traduzione sono omesse.
+ */
+export function getPostSlugs(id: string): Partial<Record<Locale, string>> {
+  const slugs: Partial<Record<Locale, string>> = {};
+  for (const lang of LOCALES) {
+    const post = findPostById(lang, id);
+    if (post) slugs[lang] = post.slug;
+  }
+  return slugs;
+}
+
+/**
+ * Restituisce il percorso dell'articolo, privo di prefisso di lingua, in ciascuna lingua in cui è disponibile.
+ * Il risultato è compatibile con `LocalizedPaths` di `lib/seo`.
+ *
+ * @param id - Id dell'articolo, condiviso tra le traduzioni.
+ * @returns Ad esempio `{ it: '/blog/post/la-mia-storia', en: '/blog/post/my-story' }`.
+ */
+export function getPostPaths(id: string): Partial<Record<Locale, string>> {
+  return Object.fromEntries(Object.entries(getPostSlugs(id)).map(([lang, slug]) => [lang, `/blog/post/${slug}`]));
 }
 
 /**
@@ -83,11 +126,20 @@ export function findPostByID(lang: Locale, id: string): boolean {
  *
  * @param lang - Lingua degli articoli.
  * @returns I metadati di ogni articolo, ordinati per `date` decrescente.
+ * @throws Se due articoli della stessa lingua dichiarano lo stesso slug.
  */
 export function getSortedPostsData(lang: Locale): PostMeta[] {
-  return getPostIds(lang)
+  const posts = getPostIds(lang)
     .map((id) => ({ id, ...readPostFile(lang, id).meta }))
     .sort((a, b) => (a.date < b.date ? 1 : -1));
+
+  // Slug duplicati produrrebbero URL in conflitto: l'errore interrompe la build
+  const seen = new Set<string>();
+  for (const post of posts) {
+    if (seen.has(post.slug)) throw new Error(`Slug duplicato in posts/${lang}: "${post.slug}"`);
+    seen.add(post.slug);
+  }
+  return posts;
 }
 
 /**
@@ -98,7 +150,7 @@ export function getSortedPostsData(lang: Locale): PostMeta[] {
  * @param lang - Lingua dell'articolo.
  * @param id - Id dell'articolo (nome del file senza `.md`).
  * @returns I metadati, l'HTML del contenuto e il tempo di lettura stimato in minuti (minimo 1).
- * @throws Se il file `posts/<lang>/<id>.md` non esiste: verificarlo prima con {@link findPostByID}.
+ * @throws Se il file `posts/<lang>/<id>.md` non esiste: verificarlo prima con {@link findPostById}.
  */
 export async function getPostData(lang: Locale, id: string): Promise<Post> {
   const { meta, content } = readPostFile(lang, id);

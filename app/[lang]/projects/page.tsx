@@ -7,6 +7,7 @@ import ProjectCard from '@/app/components/Cards/ProjectCard';
 import Reveal from '@/app/components/Reveal/Reveal';
 import { getPageContext } from '@/lib/getPageContext';
 import type { LangParams } from '@/lib/i18n';
+import { pageAlternates } from '@/lib/seo';
 import { PROJECTS } from '@/data/projects';
 import styles from './page.module.css';
 
@@ -17,8 +18,8 @@ import styles from './page.module.css';
  * @returns I metadati della pagina nella lingua richiesta.
  */
 export async function generateMetadata({ params }: { params: LangParams }): Promise<Metadata> {
-  const { dict } = await getPageContext(params);
-  return { title: dict.nav.projects };
+  const { lang, dict } = await getPageContext(params);
+  return { title: dict.nav.projects, alternates: pageAlternates(lang, '/projects') };
 }
 
 export default async function ProjectsPage({ params }: { params: LangParams }) {

@@ -59,6 +59,8 @@ export interface PostMeta {
   author: string;
   tags: string[];
   date: string;
+  /** Data dell'ultimo aggiornamento sostanziale (`YYYY-MM-DD`); alimenta `lastmod` della sitemap e `article:modified_time`. */
+  updated?: string;
 }
 
 export interface Post extends PostMeta {

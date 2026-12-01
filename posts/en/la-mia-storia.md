@@ -1,6 +1,6 @@
 ---
 title: "My story: from Minecraft to Software Engineer"
-slug: "la-mia-storia"
+slug: "my-story"
 category: "engineering-leadership"
 description: "My journey as a Software Engineer: from my first Minecraft mods to sole technical lead of an international e-commerce platform with over 500,000 products in 40 languages, and on to projects in AI and multi-tenant SaaS."
 image: "https://matteocigognini.it/images/posts/la-mia-storia/cover.webp"

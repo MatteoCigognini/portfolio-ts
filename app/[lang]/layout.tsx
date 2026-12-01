@@ -6,6 +6,7 @@ import { config } from '@fortawesome/fontawesome-svg-core';
 import '@fortawesome/fontawesome-svg-core/styles.css';
 import '../globals.css';
 import { isLocale, LOCALES } from '@/lib/i18n';
+import { pageAlternates, SITE_URL } from '@/lib/seo';
 import { getDictionary } from './dictionaries';
 
 // Il CSS di FontAwesome è già importato sopra: evita l'iniezione a runtime (niente icone giganti al primo paint)
@@ -30,7 +31,7 @@ export function generateStaticParams() {
 
 /**
  * Metadati di base del sito, ereditati da tutte le pagine: titolo (con template `%s | Matteo Cigognini`),
- * descrizione, link alle versioni nelle altre lingue e Open Graph.
+ * descrizione, URL canonico e hreflang (riferiti alla home) e Open Graph.
  *
  * @param params - Parametri di route con la lingua.
  * @returns I metadati nella lingua richiesta, oppure un oggetto vuoto se la lingua non è supportata.
@@ -41,10 +42,11 @@ export async function generateMetadata({ params }: Omit<LayoutProps, 'children'>
   const dict = await getDictionary(lang);
 
   return {
-    metadataBase: new URL('https://matteocigognini.it'),
+    metadataBase: new URL(SITE_URL),
     title: { default: dict.meta.title, template: '%s | Matteo Cigognini' },
     description: dict.meta.description,
-    alternates: { languages: { it: '/it', en: '/en' } },
+    // Valori riferiti alla home; ogni altra pagina li ridefinisce nel proprio generateMetadata
+    alternates: pageAlternates(lang, ''),
     openGraph: {
       title: dict.meta.title,
       description: dict.meta.description,

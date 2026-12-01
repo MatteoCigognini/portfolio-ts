@@ -17,7 +17,7 @@ type PostCardProps = {
 export default function PostCard({ lang, post, readMoreLabel }: PostCardProps) {
   return (
     <SpotlightCard>
-      <CardLink href={`/${lang}/blog/post/${post.id}`} className={styles.card}>
+      <CardLink href={`/${lang}/blog/post/${post.slug}`} className={styles.card}>
         <div className={styles.image}>
           {post.image && (
             <Image src={post.image} alt={post.title} fill sizes="(max-width: 768px) 100vw, 400px" className={styles.img} />
