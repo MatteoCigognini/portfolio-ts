@@ -13,6 +13,7 @@ const STATIC_PAGES: { path: string; changeFrequency: SitemapEntry['changeFrequen
   { path: '', changeFrequency: 'monthly', priority: 1 },
   { path: '/projects', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/blog', changeFrequency: 'weekly', priority: 0.8 },
+  { path: '/privacy', changeFrequency: 'yearly', priority: 0.2 },
 ];
 
 /**

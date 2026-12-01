@@ -1,0 +1,15 @@
+.page {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 40px 0;
+  animation: fade-up 0.8s var(--ease-out) both;
+}
+
+.updated {
+  margin: 0 0 32px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--font-size-xs);
+  color: var(--foreground-subtle);
+}

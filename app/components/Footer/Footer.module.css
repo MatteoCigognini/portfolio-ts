@@ -221,3 +221,30 @@
     justify-content: space-between;
   }
 }
+
+.legalLink,
+.cookiePrefs {
+  margin-left: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.legalLink::before,
+.cookiePrefs::before {
+  content: '· ';
+  display: inline-block;
+  margin-right: 4px;
+  text-decoration: none;
+}
+
+.legalLink:hover,
+.cookiePrefs:hover {
+  color: var(--foreground);
+}

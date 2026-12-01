@@ -17,6 +17,7 @@ type HeaderProps = {
   lang: Locale;
   nav: Dictionary['nav'];
   contactLabel: string;
+  /** Voce di navigazione evidenziata; omessa per le pagine fuori dal menu (es. privacy). */
   activeLink?: ActiveLink;
   /**
    * Destinazione del selettore di lingua per ciascuna lingua, come percorso privo di prefisso.
@@ -26,7 +27,7 @@ type HeaderProps = {
   alternatePaths?: Record<Locale, string>;
 };
 
-export default function Header({ lang, nav, contactLabel, activeLink = 'home', alternatePaths }: HeaderProps) {
+export default function Header({ lang, nav, contactLabel, activeLink, alternatePaths }: HeaderProps) {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);

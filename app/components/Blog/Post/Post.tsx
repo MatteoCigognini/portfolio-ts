@@ -5,6 +5,7 @@ import type { Locale } from '@/lib/i18n';
 import type { Category, Post as PostType } from '@/types';
 import { formatDate } from '@/utils/dateUtils';
 import ReadingProgress from './ReadingProgress';
+import prose from '../../Prose/Prose.module.css';
 import styles from './Post.module.css';
 
 type PostProps = {
@@ -34,7 +35,7 @@ export default function Post({ lang, post, category, labels }: PostProps) {
           </div>
         </div>
 
-        <div className={styles.body} dangerouslySetInnerHTML={{ __html: post.contentHtml }} />
+        <div className={prose.body} dangerouslySetInnerHTML={{ __html: post.contentHtml }} />
       </article>
     </>
   );

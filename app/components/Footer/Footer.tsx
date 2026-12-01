@@ -7,6 +7,7 @@ import type { Locale } from '@/lib/i18n';
 import type { Dictionary } from '@/app/[lang]/dictionaries';
 import Breakpoint from '../Breakpoint/Breakpoint';
 import Reveal from '../Reveal/Reveal';
+import CookiePreferencesButton from './CookiePreferencesButton';
 import CopyEmailButton from './CopyEmailButton';
 import styles from './Footer.module.css';
 
@@ -62,6 +63,10 @@ export default function Footer({ lang, dict }: FooterProps) {
           <p className={styles.copyright}>
             © {year} Matteo Cigognini. {dict.footer.rights}
             <span className={styles.made}> · {dict.footer.madeWith} ☕</span>
+            <Link href={`/${lang}/privacy`} className={styles.legalLink}>
+              {dict.legal.privacy}
+            </Link>
+            <CookiePreferencesButton label={dict.cookies.preferences} />
           </p>
           <a href="#top" className={styles.toTop}>
             {dict.footer.backToTop} <FontAwesomeIcon icon={faArrowUp} />

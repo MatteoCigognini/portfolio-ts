@@ -16,6 +16,8 @@ Portfolio personale e blog, riscritto in **TypeScript** con un restyling grafico
   - [Lingue (i18n)](#lingue-i18n)
   - [Blog in Markdown](#blog-in-markdown)
   - [Dati tipizzati](#dati-tipizzati)
+  - [Pagine legali](#pagine-legali)
+  - [Google Analytics e consenso cookie](#google-analytics-e-consenso-cookie)
 - [Aggiungere contenuti](#aggiungere-contenuti)
 - [Convenzioni](#convenzioni)
 - [Deploy](#deploy)
@@ -27,7 +29,8 @@ Portfolio personale e blog, riscritto in **TypeScript** con un restyling grafico
 - **Due lingue** con URL dedicati (`/it/...`, `/en/...`), redirect automatico alla lingua del browser e selettore di lingua che mantiene la pagina corrente.
 - **Articoli in Markdown** con front-matter, supporto GFM, evidenziazione del codice, tempo di lettura stimato e barra di avanzamento della lettura.
 - **Generazione statica**: tutte le pagine (anche ogni articolo in ogni lingua) sono pre-renderizzate in fase di build.
-- **SEO**: metadati e Open Graph per ogni pagina, `alternates` tra le lingue, metadati di tipo `article` per i post.
+- **SEO**: metadati e Open Graph per ogni pagina, `alternates` tra le lingue, metadati di tipo `article` per i post, sitemap e robots.txt.
+- **Privacy e cookie policy** in Markdown e **Google Analytics 4** caricato solo dopo il consenso dell'utente (GDPR).
 - **Animazioni** di comparsa allo scroll, card con effetto “spotlight” al passaggio del mouse, marquee infinito; il contenuto resta visibile anche senza JavaScript.
 
 ## Stack
@@ -39,6 +42,8 @@ Portfolio personale e blog, riscritto in **TypeScript** con un restyling grafico
 | Stile        | CSS Modules + `globals.css` · font Mona Sans e JetBrains Mono         |
 | Icone        | FontAwesome                                                           |
 | Markdown     | gray-matter · remark (+ GFM) · rehype · highlight.js                  |
+| Analytics    | Google Analytics 4, con banner di consenso                            |
+| Hosting      | [Vercel](https://vercel.com)                                          |
 
 ## Requisiti
 
@@ -53,6 +58,14 @@ cd portfolio-ts
 npm install
 npm run dev
 ```
+
+Per provare Google Analytics in locale crea un file `.env.local` (escluso da git) con l'ID di misurazione:
+
+```bash
+NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX
+```
+
+Senza questa variabile il sito funziona normalmente, senza analytics e senza banner dei cookie.
 
 Apri [http://localhost:3000](http://localhost:3000): verrai reindirizzato a `/it` o `/en` in base alla lingua del browser.
 
@@ -75,18 +88,24 @@ app/
     projects/page.tsx            # progetti personali
     blog/page.tsx                # elenco articoli
     blog/post/[segmentName]/     # dettaglio articolo
+    privacy/page.tsx             # privacy e cookie policy
     dictionaries/                # testi dell'interfaccia: it.json, en.json
     dictionaries.ts              # caricamento dei dizionari e tipo `Dictionary`
-  components/                    # Header, Footer, Section, Cards, Marquee, Reveal, Blog...
+  components/                    # Header, Footer, Section, Cards, Marquee, Reveal, Blog, Analytics, LegalPage, Prose...
   layout.tsx, not-found.tsx      # layout minimo e pagina 404 fuori dalla lingua
   globals.css                    # variabili, reset e stili globali
 data/                            # lavori, progetti, tecnologie, social, autori, categorie
 lib/
   i18n.ts                        # lingue supportate e type guard `isLocale`
   getPageContext.ts              # valida la lingua e carica il dizionario per ogni pagina
-  posts.ts                       # lettura e conversione degli articoli Markdown
+  posts.ts                       # lettura degli articoli Markdown
+  legal.ts                       # lettura delle pagine legali Markdown
+  markdown.ts                    # conversione Markdown → HTML condivisa (remark/rehype)
+  analytics.ts                   # ID di Google Analytics e costanti del consenso
+  seo.ts                         # URL assoluti, canonical e hreflang
 utils/                           # formattazione di date e testi
 posts/it, posts/en              # articoli del blog per lingua (.md con front-matter)
+content/legal/it, content/legal/en  # pagine legali per lingua (privacy.md)
 public/images/                   # immagini di profilo, lavori, progetti, tecnologie, post
 types/                           # tipi condivisi (Work, Project, PostMeta...)
 middleware.ts                    # redirect alla lingua preferita del browser
@@ -118,6 +137,21 @@ Gli URL assoluti di `matteocigognini.it` nel campo `image` vengono resi relativi
 
 Lavori, progetti, tecnologie, social, autori e categorie sono array tipizzati in [`data/`](data/), con i tipi in [`types/index.ts`](types/index.ts).
 Le **descrizioni** di lavori e progetti non stanno nei dati ma nei dizionari, perché sono tradotte.
+
+### Pagine legali
+
+La privacy e cookie policy è scritta in Markdown in [`content/legal/it/privacy.md`](content/legal/it/privacy.md) e [`content/legal/en/privacy.md`](content/legal/en/privacy.md), servita su `/<lang>/privacy`.
+[`lib/legal.ts`](lib/legal.ts) la legge con la stessa pipeline Markdown del blog ([`lib/markdown.ts`](lib/markdown.ts)) e lo stesso stile tipografico ([`Prose.module.css`](app/components/Prose/Prose.module.css)), ma fuori dal blog: non compare nell'elenco articoli e non ha categoria né autore.
+Il front-matter contiene `title`, `description` e `updated` (data `YYYY-MM-DD` mostrata in cima alla pagina): **aggiorna `updated` a ogni modifica del testo**.
+
+### Google Analytics e consenso cookie
+
+[`Analytics`](app/components/Analytics/Analytics.tsx) è montato nel layout e si attiva solo se è impostata `NEXT_PUBLIC_GA_ID`.
+- Al primo accesso mostra un banner: **lo script di Google viene caricato solo dopo "Accetta"**, quindi senza consenso non partono cookie né richieste verso Google.
+- La scelta è salvata in `localStorage` (`cookie-consent`) e si può cambiare dal link "Preferenze cookie" nel footer; se il consenso viene revocato la pagina si ricarica per scaricare GA.
+- Le pagine viste durante la navigazione lato client sono tracciate dalla misurazione avanzata di GA4 (cambi di cronologia del browser).
+
+Se aggiungi altri servizi di terze parti (embed, font esterni, altri tracker), aggiorna anche la cookie policy.
 
 ## Aggiungere contenuti
 
@@ -164,13 +198,23 @@ TypeScript segnala ogni punto in cui la nuova lingua manca.
 ## Convenzioni
 
 - Ogni componente ha il proprio file `.module.css` nella stessa cartella.
-- I componenti sono **Server Component** di default; solo quelli interattivi (header, barra di lettura, copia email, card spotlight, animazioni di comparsa) usano `'use client'`.
-- I moduli che leggono dal disco (`lib/posts.ts`, `lib/getPageContext.ts`, `dictionaries.ts`) importano `server-only`, così non possono finire nel bundle del browser.
+- I componenti sono **Server Component** di default; solo quelli interattivi (header, barra di lettura, copia email, card spotlight, animazioni di comparsa, banner dei cookie) usano `'use client'`.
+- I moduli che leggono dal disco (`lib/posts.ts`, `lib/legal.ts`, `lib/getPageContext.ts`, `dictionaries.ts`) importano `server-only`, così non possono finire nel bundle del browser.
 - Le funzioni di utilità sono documentate con JSDoc in italiano.
 
 ## Deploy
 
-Il progetto è un'app Next.js standard: si può pubblicare su [Vercel](https://vercel.com) importando il repository, oppure su qualsiasi server Node con:
+Il sito è pubblicato su [Vercel](https://vercel.com), collegato al repository GitHub: ogni push su `master` fa un nuovo deploy.
+
+Variabili d'ambiente da impostare in **Settings → Environment Variables** del progetto Vercel:
+
+| Variabile           | Descrizione                                                          |
+| ------------------- | -------------------------------------------------------------------- |
+| `NEXT_PUBLIC_GA_ID` | ID di misurazione di Google Analytics 4 (`G-XXXXXXXXXX`); facoltativa |
+
+Essendo `NEXT_PUBLIC_*`, il valore viene inserito nel bundle in fase di build: dopo averla aggiunta o cambiata serve un nuovo deploy.
+
+Essendo un'app Next.js standard, funziona anche su qualsiasi server Node con:
 
 ```bash
 npm run build

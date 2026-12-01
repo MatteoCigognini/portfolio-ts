@@ -94,6 +94,18 @@
         "copy": "Copia",
         "copied": "Copiata!"
     },
+    "cookies": {
+        "title": "Cookie analitici.",
+        "description": "Uso Google Analytics per capire, in forma aggregata, come viene visitato il sito. Nessun dato viene raccolto senza il tuo consenso.",
+        "accept": "Accetta",
+        "reject": "Rifiuta",
+        "policy": "Maggiori informazioni",
+        "preferences": "Preferenze cookie"
+    },
+    "legal": {
+        "privacy": "Privacy",
+        "updated": "Ultimo aggiornamento:"
+    },
     "fields": {
         "level": "Livello"
     }

@@ -7,6 +7,7 @@ import '@fortawesome/fontawesome-svg-core/styles.css';
 import '../globals.css';
 import { isLocale, LOCALES } from '@/lib/i18n';
 import { pageAlternates, SITE_URL } from '@/lib/seo';
+import Analytics from '@/app/components/Analytics/Analytics';
 import { getDictionary } from './dictionaries';
 
 // Il CSS di FontAwesome è già importato sopra: evita l'iniezione a runtime (niente icone giganti al primo paint)
@@ -64,6 +65,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children, params }: LayoutProps) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
+  const dict = await getDictionary(lang);
 
   return (
     <html lang={lang} className={`${sans.variable} ${mono.variable}`}>
@@ -79,6 +81,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
           <div className="noise" />
         </div>
         {children}
+        <Analytics dict={dict.cookies} policyHref={`/${lang}/privacy`} />
       </body>
     </html>
   );

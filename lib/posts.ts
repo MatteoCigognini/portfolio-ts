@@ -2,12 +2,8 @@ import 'server-only';
 import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
-import { remark } from 'remark';
-import remarkGfm from 'remark-gfm';
-import remarkRehype from 'remark-rehype';
-import rehypeHighlight from 'rehype-highlight';
-import rehypeStringify from 'rehype-stringify';
 import { LOCALES, type Locale } from '@/lib/i18n';
+import { markdownToHtml } from '@/lib/markdown';
 import type { Post, PostMeta } from '@/types';
 
 /**
@@ -144,8 +140,7 @@ export function getSortedPostsData(lang: Locale): PostMeta[] {
 
 /**
  * Carica un articolo completo e ne converte il corpo in HTML.
- * Il Markdown passa per remark (con GFM: tabelle, liste di attività...) e rehype,
- * con evidenziazione della sintassi dei blocchi di codice.
+ * La conversione del Markdown è descritta in {@link markdownToHtml}.
  *
  * @param lang - Lingua dell'articolo.
  * @param id - Id dell'articolo (nome del file senza `.md`).
@@ -155,18 +150,11 @@ export function getSortedPostsData(lang: Locale): PostMeta[] {
 export async function getPostData(lang: Locale, id: string): Promise<Post> {
   const { meta, content } = readPostFile(lang, id);
 
-  const processed = await remark()
-    .use(remarkGfm)
-    .use(remarkRehype)
-    .use(rehypeHighlight)
-    .use(rehypeStringify)
-    .process(content);
-
   const words = content.replace(/[#*_`~>\-+\\|!\[\]()]/g, ' ').split(/\s+/).filter(Boolean).length;
 
   return {
     id,
-    contentHtml: processed.toString(),
+    contentHtml: await markdownToHtml(content),
     readingTime: Math.max(1, Math.round(words / WORDS_PER_MINUTE)),
     ...meta,
   };
